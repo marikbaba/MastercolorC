@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Color Master Pro v18 - Professional Color Tool</title>
+  <style>
+    :root {
+      --primary: #ff1493;
+      --primary-gradient: linear-gradient(90deg, #ff1493 0%, #d726ff 50%, #21e1e1 100%);
+      --surface: #221433;
+      --surface-light: #332255;
+      --surface-dark: #1a0f25;
+      --text: #f1f5f9;
+      --text-light: #d6f7ff;
+      --border: #39205f;
+      --accent: #21e1e1;
+      --success: #57ffd6;
+      --danger: #cd1e4b;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: radial-gradient(ellipse at 60% 10%, #31144c 0%, #16101a 100%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .navbar {
+      background: var(--surface-dark);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 40px;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .logo {
+      font-size: 2.1rem;
+      font-weight: bold;
+      background: var(--primary-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .nav-links {
+      display: flex;
+      gap: 24px;
+      align-items: center;
+    }
+    .nav-link {
+      background: none;
+      border: none;
+      color: var(--text-light);
+      font-size: 1rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: color 0.2s;
+      padding-bottom: 3px;
+      border-bottom: 2.5px solid transparent;
+    }
+    .nav-link.active, .nav-link:hover {
+      color: #ff1493;
+      border-bottom-color: #ff1493;
+    }
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 40px 20px;
+    }
+    .section-title {
+      font-size: 2.4rem;
+      font-weight: 800;
+      margin-bottom: 30px;
+      background: var(--primary-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-align: center;
+      letter-spacing: -1.2px;
+    }
+    .tools-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 24px;
+      margin: 30px 0;
+    }
+    .tool-card {
+      position: relative;
+      background: var(--surface-light);
+      border-radius: 16px;
+      border: 1.8px solid var(--border);
+      padding: 28px 24px 60px 24px;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s, border 0.2s;
+      box-shadow: 0 6px 45px -18px #44006656;
+    }
+    .tool-card:hover {
+      border-color: #ff149390;
+      box-shadow: 0 16px 50px -8px #c726ff60;
+      transform: scale(1.02) translateY(-2px);
+    }
+    .tool-icon { font-size: 2.2rem; margin-bottom: 12px; }
+    .tool-title {
+      font-weight: 700;
+      font-size: 1.3rem;
+      margin-bottom: 8px;
+      color: #ff1493;
+    }
+    .tool-desc {
+      font-size: 0.95rem;
+      color: var(--text-light);
+      line-height: 1.5;
+    }
+    .tool-btn {
+      position: absolute;
+      bottom: 18px;
+      right: 24px;
+      padding: 8px 18px;
+      border-radius: 8px;
+      background: var(--primary-gradient);
+      color: #fff;
+      border: none;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      box-shadow: 0 2px 18px #ff53ba19;
+      transition: all 0.2s;
+    }
+    .tool-btn:hover {
+      background: linear-gradient(90deg, #ff94d4 0%, #d726ff 60%);
+      box-shadow: 0 4px 24px #d726ff38;
+    }
+    .modal-bg {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(18, 9, 37, 0.88);
+      z-index: 2000;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-bg.active {
+      display: flex;
+    }
+    .modal {
+      background: var(--surface);
+      border-radius: 14px;
+      box-shadow: 0 8px 40px #352248a8;
+      max-width: 700px;
+      width: 95vw;
+      max-height: 90vh;
+      padding: 28px;
+      position: relative;
+      border: 2px solid #ff149340;
+      overflow-y: auto;
+      animation: slideUp 0.3s;
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(40px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .modal-close {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      background: transparent;
+      border: 2px solid var(--border);
+      border-radius: 50%;
+      color: var(--text-light);
+      cursor: pointer;
+      font-size: 1.8rem;
+      width: 38px;
+      height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+    .modal-close:hover {
+      background: #c726ff2c;
+      border-color: #ff1493;
+      color: #ff1493;
+    }
+    .tabs {
+      display: flex;
+      gap: 12px;
+      margin: 18px 0;
+      flex-wrap: wrap;
+    }
+    .tab {
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: none;
+      background: #2f1e41;
+      cursor: pointer;
+      color: var(--text-light);
+      font-size: 0.95rem;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+    .tab.active, .tab:hover {
+      background: var(--primary-gradient);
+      color: #fff;
+      transform: translateY(-2px);
+    }
+    .color-palette-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin: 20px 0;
+    }
+    .color-palette-card {
+      padding: 12px 14px;
+      background: #16092b;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      border: 1.2px solid #50416d;
+      transition: all 0.2s;
+    }
+    .color-palette-card:hover {
+      border-color: #ff1493;
+      transform: scale(1.05);
+    }
+    .color-palette-box {
+      width: 40px;
+      height: 40px;
+      border-radius: 6px;
+      margin-right: 12px;
+      border: 1.5px solid #fff4;
+    }
+    .color-palette-label {
+      font-size: 0.95rem;
+      font-weight: 500;
+      line-height: 1.2;
+    }
+    .tailwind-preview {
+      background: #16092b;
+      border-radius: 12px;
+      padding: 40px 24px;
+      margin: 24px 0;
+      text-align: center;
+      box-shadow: 0 2px 30px -10px #7b0a8880;
+      border: 1.5px solid #332041;
+      min-height: 250px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .contrast-preview {
+      border-radius: 12px;
+      padding: 60px 40px;
+      font-size: 2.4rem;
+      font-weight: 700;
+      border: 2px solid #50416d;
+      transition: all 0.2s;
+      margin: 20px 0;
+      text-align: center;
+      min-height: 180px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      word-wrap: break-word;
+    }
+    .stars {
+      font-size: 2rem;
+      letter-spacing: 6px;
+      color: #F9A825;
+    }
+    .wcag-info {
+      background: #16092b;
+      border-radius: 8px;
+      padding: 16px;
+      margin-top: 14px;
+      border: 1px solid #332041;
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+    .color-detail {
+      background: #16092b;
+      border-radius: 12px;
+      padding: 32px;
+      border: 1.5px solid #332041;
+    }
+    .color-detail h3 {
+      margin-bottom: 20px;
+      font-size: 2.2rem;
+      color: #ff1493;
+    }
+    .color-detail-item {
+      margin-bottom: 18px;
+      line-height: 1.7;
+      padding: 12px;
+      background: rgba(255, 20, 147, 0.08);
+      border-left: 3px solid #ff1493;
+      border-radius: 4px;
+    }
+    .color-detail-item b {
+      color: #ff1493;
+      display: block;
+      margin-bottom: 6px;
+      font-size: 1.05rem;
+    }
+    input[type="color"] {
+      cursor: pointer;
+      border-radius: 6px;
+      border: 2px solid var(--border);
+      width: 60px;
+      height: 45px;
+    }
+    input[type="text"], input[type="number"], textarea {
+      background: #2a1f3d;
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 1rem;
+    }
+    input[type="text"]:focus, textarea:focus {
+      outline: none;
+      border-color: #ff1493;
+      box-shadow: 0 0 0 3px #ff14932c;
+    }
+    label {
+      color: var(--text-light);
+      font-weight: 500;
+      display: inline-block;
+      margin-bottom: 8px;
+      font-size: 0.95rem;
+    }
+    .form-group {
+      margin-bottom: 18px;
+    }
+    .main-section {
+      display: none;
+    }
+    .main-section.active {
+      display: block;
+      animation: fadeIn 0.3s;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .palette-button {
+      padding: 10px 20px;
+      margin-right: 12px;
+      margin-bottom: 12px;
+      border-radius: 8px;
+      border: none;
+      background: #2f1e41;
+      color: var(--text-light);
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+    .palette-button:hover {
+      background: var(--primary-gradient);
+      color: #fff;
+      transform: translateY(-2px);
+    }
+    @media (max-width: 768px) {
+      .navbar {
+        flex-direction: column;
+        gap: 16px;
+      }
+      .nav-links {
+        gap: 12px;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+      .tools-grid {
+        grid-template-columns: 1fr;
+      }
+      .section-title {
+        font-size: 1.8rem;
+      }
+      .contrast-preview {
+        padding: 40px 24px;
+        font-size: 1.8rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="navbar">
+    <div class="logo">🎨 Color Master Pro v18</div>
+    <div class="nav-links">
+      <button class="nav-link active" onclick="switchSection('tools')">ARAÇLAR</button>
+      <button class="nav-link" onclick="switchSection('trend')">TREND RENKLER</button>
+      <button class="nav-link" onclick="switchSection('contrast')">RENK KONTRASTI</button>
+      <button class="nav-link" onclick="switchSection('picker')">RENK SEÇİCİ</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <section id="section-tools" class="main-section active">
+      <h2 class="section-title">🎨 Araçlar</h2>
+      <div class="tools-grid">
+        <div class="tool-card" onclick="openTailwindModal()">
+          <div class="tool-icon">🔷</div>
+          <div class="tool-title">Tailwind CSS</div>
+          <div class="tool-desc">11 Hazır Gradyan Paleti + Otomatik Değişim. Şablonları canlı test et.</div>
+          <button class="tool-btn">Aç</button>
+        </div>
+        <div class="tool-card">
+          <div class="tool-icon">🎨</div>
+          <div class="tool-title">Palet Oluşturucu</div>
+          <div class="tool-desc">Ton, Doygunluk, Parlaklık kontrolleri ile profesyonel paleti tasarla.</div>
+          <button class="tool-btn">Yakında</button>
+        </div>
+        <div class="tool-card">
+          <div class="tool-icon">📸</div>
+          <div class="tool-title">Görüntü Seçici</div>
+          <div class="tool-desc">Fotoğrafından 5 mercekle renkleri seç. JPG, PNG, WebP, TIFF, BMP, GIF.</div>
+          <button class="tool-btn">Yakında</button>
+        </div>
+        <div class="tool-card">
+          <div class="tool-icon">🖼️</div>
+          <div class="tool-title">Palet Görselleştirici</div>
+          <div class="tool-desc">3 hazır şablon + Renk değiştirme. Paletini görsel olarak test et.</div>
+          <button class="tool-btn">Yakında</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="section-trend" class="main-section">
+      <h2 class="section-title">📈 100+ Trend Renk (2020-2025)</h2>
+      <div class="tabs" id="trend-tabs"></div>
+      <div id="trend-colors-display"></div>
+    </section>
+
+    <section id="section-contrast" class="main-section">
+      <h2 class="section-title">⚖️ WCAG Renk Kontrastı Testi</h2>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin: 20px 0;">
+        <div>
+          <div class="form-group">
+            <label style="font-size: 1.1rem;">📌 Arka Plan Rengi</label>
+            <input type="color" id="bgColor" value="#1a1f2e">
+          </div>
+          <div class="form-group">
+            <label style="font-size: 1.1rem;">✍️ Metin Rengi</label>
+            <input type="color" id="fgColor" value="#ffffff">
+          </div>
+          <div class="form-group">
+            <label style="font-size: 1.1rem;">💬 Test Metni</label>
+            <input type="text" id="testText" value="Başlık Metni Örneği" style="width: 100%; font-size: 1.05rem;">
+          </div>
+        </div>
+        <div>
+          <div class="contrast-preview" id="contrast-preview">Başlık Metni Örneği</div>
+          <div style="text-align: center;">
+            <div class="stars" id="stars-display">⭐️⭐️⭐️⭐️⭐️</div>
+            <div id="contrast-ratio" style="margin-top: 16px; color: #adbbff; font-size: 1.1rem;"></div>
+          </div>
+        </div>
+      </div>
+      <div class="wcag-info" id="wcag-details"></div>
+    </section>
+
+    <section id="section-picker" class="main-section">
+      <h2 class="section-title">🎯 100+ Renk Seçici (Bilgili)</h2>
+      <div style="display: grid; grid-template-columns: 280px 1fr; gap: 30px; margin: 20px 0;">
+        <div style="max-height: 600px; overflow-y: auto; border-right: 2px solid #342965; padding-right: 16px;" id="color-list-container"></div>
+        <div class="color-detail" id="color-detail-display"></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="modal-bg" id="tailwindModal" onclick="if(event.target === this) closeTailwindModal()">
+    <div class="modal">
+      <button class="modal-close" onclick="closeTailwindModal()">×</button>
+      <h3 style="font-size: 1.6rem; font-weight: 800; margin-bottom: 20px; background: var(--primary-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">🔷 Tailwind CSS - 11 Hazır Gradyan Paleti</h3>
+      
+      <div style="margin-bottom: 24px;">
+        <label style="font-size: 1.05rem; margin-bottom: 12px;">🎯 Otomatik Paleti Değiştir:</label><br/>
+        <button class="palette-button" onclick="cycleNextPalette()">➡️ Sonraki Paleti Yükle</button>
+        <button class="palette-button" onclick="cyclePrevPalette()">⬅️ Önceki Palete Dön</button>
+        <span id="palette-name" style="color: #ff1493; font-weight: 600; margin-left: 16px;"></span>
+      </div>
+
+      <div class="tabs" id="template-tabs"></div>
+      <div class="tailwind-preview" id="template-preview"></div>
+      
+      <div class="form-group">
+        <label>🎨 Paleti El İle Düzenle (Birinci Renk)</label>
+        <input type="color" id="tailwind-color" value="#ff1493" onchange="updateTailwindPreview()">
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function switchSection(key) {
+      document.querySelectorAll('.main-section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+      if (key === 'tools') {
+        document.getElementById('section-tools').classList.add('active');
+        document.querySelectorAll('.nav-link')[0].classList.add('active');
+      } else if (key === 'trend') {
+        document.getElementById('section-trend').classList.add('active');
+        document.querySelectorAll('.nav-link')[1].classList.add('active');
+      } else if (key === 'contrast') {
+        document.getElementById('section-contrast').classList.add('active');
+        document.querySelectorAll('.nav-link')[2].classList.add('active');
+      } else if (key === 'picker') {
+        document.getElementById('section-picker').classList.add('active');
+        document.querySelectorAll('.nav-link')[3].classList.add('active');
+      }
+    }
+
+    const gradientPalettes = [
+      { name: "Pembe-Mor Sunset", colors: ["#ff1493", "#d726ff", "#21e1e1"] },
+      { name: "Gökyüzü Mavi", colors: ["#00d4ff", "#0099ff", "#005fcc"] },
+      { name: "Orman Yeşili", colors: ["#00ff88", "#00cc66", "#009944"] },
+      { name: "Turuncu Enerji", colors: ["#ff6b00", "#ff9500", "#ffb800"] },
+      { name: "Kırmızı Tutku", colors: ["#ff1744", "#d63447", "#a71d3a"] },
+      { name: "Mor Yaratıcılık", colors: ["#9d4edd", "#7b2cbf", "#5a189a"] },
+      { name: "Cyan Modern", colors: ["#00bcd4", "#00838f", "#006064"] },
+      { name: "Pembe Romantik", colors: ["#ff69b4", "#ff1493", "#c71585"] },
+      { name: "Sarı Güneş", colors: ["#ffd700", "#ffa500", "#ff8c00"] },
+      { name: "Mavi Okyanus", colors: ["#1e90ff", "#00bfff", "#87ceeb"] },
+      { name: "Kırmızı-Sarı Yangın", colors: ["#ff4500", "#ff8c00", "#ffa500"] }
+    ];
+
+    let currentPaletteIdx = 0;
+    const tailwindTemplates = {
+      card: (colors) => `<div style="background: linear-gradient(135deg, ${colors[0]} 0%, ${colors[1]} 50%, ${colors[2]} 100%); border-radius: 16px; padding: 32px; max-width: 320px; box-shadow: 0 12px 40px ${colors[0]}44; border: 2px solid ${colors[1]}66; color: #fff;"><h4 style="margin: 0 0 12px 0; font-size: 1.4rem; font-weight: 700;">🎨 Modern Kart</h4><p style="margin: 0 0 16px 0; line-height: 1.6; opacity: 0.95;">Gradyan ile tasarlanmış modern kart. Seçilen renkler ile öne çıkıyor.</p><button style="padding: 10px 28px; background: rgba(255,255,255,0.25); color: #fff; border: 2px solid #fff; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.2s;" onmouseover="this.style.background='rgba(255,255,255,0.35)'" onmouseout="this.style.background='rgba(255,255,255,0.25)'">Buton</button></div>`,
+      button: (colors) => `<button style="padding: 16px 52px; background: linear-gradient(90deg, ${colors[0]} 0%, ${colors[1]} 50%, ${colors[2]} 100%); color: #fff; font-size: 1.3rem; border: none; border-radius: 14px; font-weight: 700; cursor: pointer; box-shadow: 0 8px 28px ${colors[0]}77; transition: all 0.3s;" onmouseover="this.style.transform='scale(1.08)'" onmouseout="this.style.transform='scale(1)'">🔔 Büyük Buton</button>`,
+      navbar: (colors) => `<div style="display: flex; align-items: center; gap: 28px; background: linear-gradient(90deg, ${colors[0]} 0%, ${colors[1]} 50%, ${colors[2]} 100%); padding: 18px 32px; border-radius: 12px; box-shadow: 0 6px 24px ${colors[0]}66;"><span style="font-size: 1.3rem; font-weight: 800; color: #fff;">LOGO</span><a href="#" style="color: #fff; background: rgba(255,255,255,0.2); padding: 8px 16px; border-radius: 6px; text-decoration: none; transition: all 0.2s;" onmouseover="this.style.background='rgba(255,255,255,0.35)'" onmouseout="this.style.background='rgba(255,255,255,0.2)'">Anasayfa</a><a href="#" style="color: #fff; background: rgba(255,255,255,0.2); padding: 8px 16px; border-radius: 6px; text-decoration: none; transition: all 0.2s;" onmouseover="this.style.background='rgba(255,255,255,0.35)'" onmouseout="this.style.background='rgba(255,255,255,0.2)'">Hakkında</a></div>`
+    };
+
+    function openTailwindModal() {
+      document.getElementById('tailwindModal').classList.add('active');
+      const tabs = document.getElementById('template-tabs');
+      tabs.innerHTML = `<button class="tab active" onclick="selectTailwindTemplate('card')">Kart</button><button class="tab" onclick="selectTailwindTemplate('button')">Buton</button><button class="tab" onclick="selectTailwindTemplate('navbar')">Navbar</button>`;
+      updatePaletteName();
+      selectTailwindTemplate('card');
+    }
+    function closeTailwindModal() {
+      document.getElementById('tailwindModal').classList.remove('active');
+    }
+    let currentTemplate = 'card';
+    function selectTailwindTemplate(type) {
+      currentTemplate = type;
+      document.querySelectorAll('#template-tabs .tab').forEach(t => t.classList.remove('active'));
+      event.target.classList.add('active');
+      updateTailwindPreview();
+    }
+    function updateTailwindPreview() {
+      const palette = gradientPalettes[currentPaletteIdx];
+      document.getElementById('template-preview').innerHTML = tailwindTemplates[currentTemplate](palette.colors);
+    }
+    function cycleNextPalette() {
+      currentPaletteIdx = (currentPaletteIdx + 1) % gradientPalettes.length;
+      document.getElementById('tailwind-color').value = gradientPalettes[currentPaletteIdx].colors[0];
+      updatePaletteName();
+      updateTailwindPreview();
+    }
+    function cyclePrevPalette() {
+      currentPaletteIdx = (currentPaletteIdx - 1 + gradientPalettes.length) % gradientPalettes.length;
+      document.getElementById('tailwind-color').value = gradientPalettes[currentPaletteIdx].colors[0];
+      updatePaletteName();
+      updateTailwindPreview();
+    }
+    function updatePaletteName() {
+      document.getElementById('palette-name').innerText = gradientPalettes[currentPaletteIdx].name;
+    }
+
+    const trendYears = [2025, 2024, 2023, 2022, 2021, 2020];
+    const trendColors = {
+      2025: [{hex:"#FD6FFF",name:"Cyber Grape"},{hex:"#3AEFFF",name:"Aqua Menthe"},{hex:"#141921",name:"Blue Depths"},{hex:"#FFD275",name:"Sunbeam"},{hex:"#FF1493",name:"Super Pink"},{hex:"#18FF92",name:"Mint Electric"},{hex:"#000000",name:"Ultra Black"},{hex:"#FAE100",name:"Blazing Yellow"},{hex:"#A78BFA",name:"Soft Purple"},{hex:"#FB7185",name:"Rosy Red"},{hex:"#7C3AED",name:"Vibrant Purple"},{hex:"#EC4899",name:"Hot Pink"},{hex:"#14B8A6",name:"Teal Breeze"},{hex:"#F59E0B",name:"Amber Glow"}],
+      2024: [{hex:"#6EC1E4",name:"Powder Blue"},{hex:"#EA526F",name:"Raspberry"},{hex:"#FFD23F",name:"Honey"},{hex:"#3EC300",name:"Limeade"},{hex:"#092327",name:"Space Navy"},{hex:"#71C9CE",name:"Ice Lake"},{hex:"#6457A6",name:"Wild Purple"},{hex:"#FFC93C",name:"Sunny Highlight"},{hex:"#FF6B6B",name:"Coral Red"},{hex:"#4ECDC4",name:"Turquoise Gem"},{hex:"#FFE66D",name:"Mellow Yellow"},{hex:"#95E1D3",name:"Mint Cream"},{hex:"#F38181",name:"Soft Salmon"},{hex:"#AA96DA",name:"Soft Lavender"}],
+      2023: [{hex:"#FFA69E",name:"Warm Blush"},{hex:"#48A9A6",name:"Tropical Wave"},{hex:"#3F88C5",name:"Electric Indigo"},{hex:"#FF5733",name:"Atomic Orange"},{hex:"#BFB1A8",name:"Urban Clay"},{hex:"#2E294E",name:"Retro Violet"},{hex:"#01BAEF",name:"Clear Sky"},{hex:"#E55934",name:"Azalea"},{hex:"#8B4789",name:"Eggplant Purple"},{hex:"#FFCBA4",name:"Peach Parfait"},{hex:"#A8D8EA",name:"Powder Blue"},{hex:"#7FDBCA",name:"Sea Green"},{hex:"#FF6B9D",name:"Flamingo Pink"},{hex:"#C44569",name:"Deep Mauve"}],
+      2022: [{hex:"#F6D155",name:"Tidal Sand"},{hex:"#C7CEEA",name:"Dreamy Lilac"},{hex:"#FFAC81",name:"Coral Blush"},{hex:"#3E6990",name:"Sea Sapphire"},{hex:"#6A0572",name:"Royal Plum"},{hex:"#A6E3E9",name:"Calm Cyan"},{hex:"#FFD6E0",name:"Pale Sakura"},{hex:"#60A3D9",name:"Blue Monday"},{hex:"#FF8787",name:"Salmon Pink"},{hex:"#74B9FF",name:"Sky Blue"},{hex:"#81ECEC",name:"Aqua Mint"},{hex:"#FDCB6E",name:"Sunflower Yellow"},{hex:"#A29BFE",name:"Soft Periwinkle"},{hex:"#FF7675",name:"Warm Coral"}],
+      2021: [{hex:"#F5A623",name:"Supernova"},{hex:"#21D4FD",name:"Sky Surf"},{hex:"#FC427B",name:"Hot Pink"},{hex:"#82589F",name:"Eggplant"},{hex:"#EDC988",name:"Pale Gold"},{hex:"#4B6584",name:"Rainstorm"},{hex:"#FF6363",name:"Crimson"},{hex:"#2B2E4A",name:"Midnight Ink"},{hex:"#FFEAA7",name:"Sunny Yellow"},{hex:"#00B894",name:"Jade Green"},{hex:"#E17055",name:"Burnt Orange"},{hex:"#6C5CE7",name:"Royal Blue"},{hex:"#FF7979",name:"Flamingo"},{hex:"#74B9FF",name:"Cornflower"}],
+      2020: [{hex:"#24527A",name:"Evening Blue"},{hex:"#C589E8",name:"Lavender Cloud"},{hex:"#FFD460",name:"Honey Glow"},{hex:"#03506F",name:"Deep Lake"},{hex:"#FF6F3C",name:"Persian Orange"},{hex:"#F0C808",name:"Lemon Zest"},{hex:"#C70039",name:"Vivid Berry"},{hex:"#6A0572",name:"Royal Plum"},{hex:"#9B59B6",name:"Wisteria"},{hex:"#16A085",name:"Turquoise"},{hex:"#D35400",name:"Dark Orange"},{hex:"#1ABC9C",name:"Aquamarine"},{hex:"#E74C3C",name:"Alizarin Red"},{hex:"#34495E",name:"Wet Asphalt"}]
+    };
+    const trendTabsDiv = document.getElementById('trend-tabs');
+    trendTabsDiv.innerHTML = trendYears.map((y,i) => `<button class="tab${i===0?' active':''}" onclick="showTrendYear(${y})">${y}</button>`).join('');
+    function showTrendYear(year) {
+      document.querySelectorAll('#trend-tabs .tab').forEach(t => t.classList.remove('active'));
+      event.target.classList.add('active');
+      const colors = trendColors[year];
+      let html = '<div class="color-palette-grid">';
+      colors.forEach(c => {html += `<div class="color-palette-card"><div class="color-palette-box" style="background: ${c.hex};"></div><div><div class="color-palette-label" style="color: ${c.hex};">${c.name}</div><div style="font-size: 0.85rem; color: #adbbff;">${c.hex}</div></div></div>`;});
+      html += '</div>';
+      document.getElementById('trend-colors-display').innerHTML = html;
+    }
+    showTrendYear(2025);
+
+    function hexToRgb(hex) {
+      hex = hex.replace('#','');
+      const bigint = parseInt(hex, 16);
+      return [(bigint >> 16) & 255, (bigint >> 8) & 255, bigint & 255];
+    }
+    function luminance(r, g, b) {
+      const [rs,gs,bs] = [r/255, g/255, b/255].map(v => v <= 0.03928 ? v/12.92 : Math.pow((v+0.055)/1.055, 2.4));
+      return rs * 0.2126 + gs * 0.7152 + bs * 0.0722;
+    }
+    function contrastRatio(bgHex, fgHex) {
+      const [br,bg,bb] = hexToRgb(bgHex);
+      const [fr,fg,fb] = hexToRgb(fgHex);
+      const lum1 = luminance(br, bg, bb);
+      const lum2 = luminance(fr, fg, fb);
+      const brightest = Math.max(lum1, lum2);
+      const darkest = Math.min(lum1, lum2);
+      return (brightest + 0.05) / (darkest + 0.05);
+    }
+    function scoreToStars(ratio) {
+      if (ratio >= 7.0) return ['⭐️⭐️⭐️⭐️⭐️', 'AAA (Mükemmel)', ratio, 'Çok yüksek kontrast. Tüm metin türleri için ideal. WCAG AAA standardını karşılar.'];
+      if (ratio >= 5.3) return ['⭐️⭐️⭐️⭐️☆', 'AA (İyi)', ratio, 'Yüksek kontrast. Gövde metni ve başlıklar için uygun. WCAG AA standardını karşılar.'];
+      if (ratio >= 4.5) return ['⭐️⭐️⭐️☆☆', 'A (Orta)', ratio, 'Orta kontrast. Küçük metinler için yeterli. WCAG A standardını karşılar.'];
+      if (ratio >= 3.0) return ['⭐️⭐️☆☆☆', 'Düşük', ratio, 'Düşük kontrast. Gözlüklü kullanıcılar için sorun. Tavsiye edilmez.'];
+      return ['⭐️☆☆☆☆', 'Çok Düşük', ratio, 'Çok düşük kontrast. Erişilebilirlik standardını karşılamaz. Kullanmayınız.'];
+    }
+    function updateContrast() {
+      const bg = document.getElementById('bgColor').value;
+      const fg = document.getElementById('fgColor').value;
+      const text = document.getElementById('testText').value || 'Metni girin';
+      document.getElementById('contrast-preview').style.background = bg;
+      document.getElementById('contrast-preview').style.color = fg;
+      document.getElementById('contrast-preview').textContent = text;
+      const ratio = contrastRatio(bg, fg);
+      const [stars, level, ratioVal, explanation] = scoreToStars(ratio);
+      document.getElementById('stars-display').innerHTML = stars;
+      document.getElementById('contrast-ratio').innerHTML = `<b style="color: #ff1493; font-size: 1.2rem;">${level}</b><br/>Oran: <b style="font-size: 1.15rem;">${ratio.toFixed(2)}:1</b>`;
+      document.getElementById('wcag-details').innerHTML = `<strong>📋 WCAG Detayları:</strong><br/>${explanation}<br/><br/><strong>📊 Kontrastlar:</strong><br/>• AAA (7:1+): Mühendislik standartı<br/>• AA (4.5:1+): İş standardı<br/>• A (3:1+): Minimum`;
+    }
+    document.getElementById('bgColor').addEventListener('input', updateContrast);
+    document.getElementById('fgColor').addEventListener('input', updateContrast);
+    document.getElementById('testText').addEventListener('input', updateContrast);
+    updateContrast();
+
+    const colorDatabase = [{name:"Cerulean",hex:"#007BA7",psy:"Sakinlik, güven, itibar",hist:"Orta çağdan beri sanatçılar tarafından yağlı boya resimde kullanılan bir mavi pigment.",uses:"Kurumsal kimlik, tıbbi tasarımlar, teknoloji, finans"},{name:"Viridian",hex:"#40826D",psy:"Taze, doğal, dengeleyici",hist:"Eski Roma ve Mısır sanatında öncü renk. 18. yy'da maden kristalleri olarak keşfedildi.",uses:"Çevre endüstrisi, sağlık markaları, organik ürünler"},{name:"Fuchsia",hex:"#FF00FF",psy:"Enerji, canlılık, dişilik, yaratıcılık",hist:"Yapay olarak 19. yy'da Fransa'da keşfedildi. Paris moda sahnesi bunu benimsedi.",uses:"Moda markaları, güzellik endüstrisi, genç hedef kitle"},{name:"Sunset Orange",hex:"#FF5E13",psy:"Sıcaklık, iyimserlik, heyecan",hist:"Retro 1970'ler dekora ve 1980'ler reklamcılığında sıkça kullanıldı.",uses:"Gıda endüstrisi, fast-food zincirleri, eğlence"},{name:"Moss Green",hex:"#8A9A5B",psy:"Doğallık, güven, sürdürülebilirlik",hist:"Orman temalı tasarımların ve botanik ressamsında vazgeçilmez.",uses:"Tarım teknolojisi, ekoloji ürünleri, doğa koruma"},{name:"Crimson",hex:"#DC143C",psy:"Tutku, acil uyarı, enerji, tehlike",hist:"İngiliz bayraklarında ve kraliyet sembollüğünde tarihsel kullanım.",uses:"Sağlık sektörü, acil durum işaretleri, enerji içecekleri"},{name:"Amber",hex:"#FFBF00",psy:"Sıcaklık, pozitiflik, hassasiyet",hist:"Fosil reçinesinden gelen antik taş. Orta çağdan pigment olarak.",uses:"Gıda ambalajı, eğlence endüstrisi, medya"},{name:"Azure",hex:"#3192FC",psy:"Modernlik, sofistike, hava",hist:"Web'in ilk döneminde RGB paletlerinin temel rengi. 2000'ler interneti.",uses:"Yazılım endüstrisi, bulut hizmetleri, fintech şirketleri"},{name:"Midnight",hex:"#181823",psy:"Dingin, gizemli, lüks, ağır",hist:"Film noir ve gece temalı sanat akımlarında sembolik.",uses:"Lüks markalar, avangart sanat, gece yaşam endüstrisi"},{name:"Lavender",hex:"#C89FEF",psy:"Rahatlatıcı, iyileştirici, sakin",hist:"17. yy Avrupa asil ailelerin salonlarından dünyaya yayıldı.",uses:"Spa ve wellness endüstrisi, sağlık hizmetleri, lüks ürünler"},{name:"Coral",hex:"#FF7F50",psy:"Dostça, oyuncu, ılık, canlı",hist:"Deniz ekolojisinden ve mercan resiflerinden ilham.",uses:"Yaz markaları, turizm endüstrisi, oyun tasarımı"},{name:"Teal",hex:"#008080",psy:"Denge, uyum, iyi gelmek",hist:"Mısır ve Grek sanatında antik bir renk kombinasyonu.",uses:"Sağlık hizmetleri, psikoloji danışmanlığı, verimlilik uygulamaları"},{name:"Indigo",hex:"#4B0082",psy:"Intuisyon, yaratıcılık, bilgelik",hist:"Hindistan'dan gelen batik kumaşlarında kullanıldı. Avrupa'ya 16. yy'da ulaştı.",uses:"Sanat ve tasarım endüstrisi, moda koleksiyonları, ruh sağlığı markaları"},{name:"Sage",hex:"#87AE73",psy:"Hikmet, sakinlik, deneyim",hist:"Botanik ve doğa resimlemelerinde popüler. Bitkisel çizim sanatı.",uses:"Sağlık ve wellness, doğal tarım, meditatif uygulamalar"},{name:"Rose",hex:"#D64161",psy:"Tutku, romantizm, özel etkinlikler",hist:"Aşk ve güzelliğin sembolü olarak tarih boyunca kullanılmış.",uses:"Moda, parfüm endüstrisi, romantik otel markaları"},{name:"Bronze",hex:"#CD7F32",psy:"Güç, yönetim, antiklik",hist:"Antik çağdan beri insan ve teknoloji malzemesi olarak kullanıldı.",uses:"Kurumsal yönetim, metalurji ve endüstri, havacılık"},{name:"Turquoise",hex:"#40E0D0",psy:"İyi gelmek, iletişim, şifa",hist:"Türk mimarisinde 16. yy camii ve saray dekorasyonlarında çok kullanıldı.",uses:"Turizm endüstrisi, uluslararası iletişim, terapötik hizmetler"},{name:"Magenta",hex:"#FF00FF",psy:"Enerjik, dönüşüm, sanat yönelimi",hist:"19. yy kimya devrimi sırasında yapay olarak keşfedildi. Sanatta devrim.",uses:"Yaratıcı endüstri, grafik tasarım, teknoloji şirketleri"},{name:"Olive",hex:"#808000",psy:"Barış, doğal, deneyim, geleneksel",hist:"Eski Orta Doğu ve Akdeniz kültürlerinde simgesel anlamı.",uses:"Tarım ve gıda endüstrisi, sakin tasarımlar, organik ürünler"},{name:"Cyan",hex:"#00FFFF",psy:"Yenilik, teknoloji, ışık, açık",hist:"CMYK baskı sisteminin temel renkleri. Dijital çağın sembolü.",uses:"Bilişim sektörü, ürün yazılımı, veri analizi şirketleri"},{name:"Scarlet",hex:"#FF2400",psy:"Heyecan, güç, cesaret",hist:"Elizabeth I'in kırmızı elbiselerinden ilham. Kraliyet sembolü.",uses:"Şarkıcı ve oyuncuların kostümleri, spor markaları, enerji meşrubatları"},{name:"Maroon",hex:"#800000",psy:"Ciddiyet, sofistike, klasik",hist:"Orta çağ Avrupa asil ailelerin kıyafetlerinde ve armalı rengiydi.",uses:"Üniversite markaları, klasik ve şirket kimliği, hukuk sektörü"},{name:"Navy",hex:"#000080",psy:"Itaat, güvenirlilik, profesyonellik",hist:"İngiliz Kraliyet Donanması'nın resmi rengi. Tarihsel otoritesi 16. yy'dan.",uses:"Hava yolları, finans kurumları, hükümet ajansları"},{name:"Lime",hex:"#00FF00",psy:"Enerji, genç, moderni, dikkat çekme",hist:"Neon ve LED teknolojisiyle ortaya çıkan renklerden biri.",uses:"Oyun endüstrisi, gençlik markaları, uyarı ve güvenlik işaretleri"},{name:"Gold",hex:"#FFD700",psy:"Zenginlik, değer, prestij, ışık",hist:"Altının kendisinden ilham. İlahi simge olarak tarih boyunca.",uses:"Lüks markalar, yatırım firmaları, priz ve ödül tasarımları"},{name:"Silver",hex:"#C0C0C0",psy:"Temizlik, modernite, teknoloji",hist:"Gümüşün metalik özelliğinden esinlenen renksel yorum.",uses:"Teknoloji ürünleri, modern mobilya, gelecekçi tasarımlar"},{name:"Khaki",hex:"#F0E68C",psy:"Sıcaklık, doğallık, konfor",hist:"Sahara çölünün ve askeri üniformaların rengi. İngiliz ordusu.",uses:"Kamp ve dış mekan markası, taktik ve askeri ürünler"},{name:"Salmon",hex:"#FA8072",psy:"Yumuşaklık, sağlık, canlılık",hist:"Balık türü Salmondan ilham. Deniz ve beslenme sembolü.",uses:"Restoran ve otel markaları, sağlık ve beslenme şirketleri"},{name:"Khaki Brown",hex:"#B8860B",psy:"Doğallık, derinlik, rahatlık",hist:"Toprak ve çöl rengi. Arkeoloji ve doğa keşfinin sembolü.",uses:"Turizm acenteleri, dış mekan ürünleri, harita hizmetleri"},{name:"Emerald",hex:"#50C878",psy:"Fresizm, yenileme, zenginlik, doğa",hist:"Smeraldın yeşil kristalinin sabit rengi. Kral geçişinde kullanıldı.",uses:"Mücevher markaları, çevre endüstrisi, lüks ürünler"},{name:"Pearl",hex:"#EDE7E1",psy:"Safılık, incelik, lüks",hist:"Istiridye kabuklarından ortaya çıkan inci. Muhteşem yapı.",uses:"Hochglanslı kozmetik, lüks moda, yumuşak tasarımlar"},{name:"Charcoal",hex:"#36454F",psy:"Olgunluk, ciddiyet, modern",hist:"Kömür kullanılan antik resim sanatı. İnsan tarihinin renglerinden biri.",uses:"Minimalist tasarım, erkek moda markaları, minimalist stilden esinlenen şirketler"},{name:"Peacock",hex:"#33A1FD",psy:"Özgüven, gurur, dikkat çekme",hist:"Tavus kuşunun göz deseninden ilham. Kraliyet ve güzellik sembolü.",uses:"Sosyal medya markaları, pazarlama ajansları, yaratıcı endüstri"},{name:"Plum",hex:"#DDA0DD",psy:"Yaşlılık, sofistike, nostalji",hist:"Çiçek ve meyvenin renginden ilham. Antik sanat ve tekstilinde.",uses:"Yaşlı nüfusa yönelik markalar, sofistike moda, antika tasarımlar"},{name:"Pine",hex:"#01796F",psy:"Huzur, doğallık, dayanıklılık",hist:"Çam ağacı rengi. İskandinav tasarımında modern görünümü.",uses:"Mobilya endüstrisi, dış mekan markaları, ev dekorasyon"},{name:"Taupe",hex:"#B38B6D",psy:"Nötralite, rahatlık, sofistike",hist:"Tavşanın rengi. Klasik ve minimalist tasarımın temeli.",uses:"İç tasarım hizmetleri, fashion markaları, minimalist stil"},{name:"Oxblood",hex:"#4C2F3D",psy:"Klasiklik, ciddiyet, derinlik",hist:"Oksidize demir rengi. Endüstriyel tasarım ve zanatın sembolü.",uses:"Ağır endüstri, erkek moda, antika ve sanat galeriler"},{name:"Blush",hex:"#FFC0CB",psy:"Yumuşaklık, zariflik, kızarmışlık",hist:"Cilt rengi ve doğal kızarma. Güzellik ve sağlık sembolü.",uses:"Kozmetik endüstrisi, çocuk markaları, gözyaşı sesi reklam"},{name:"Slate",hex:"#708090",psy:"Sağlamlık, istikrar, profesyonellik",hist:"Taş malzemesi, mimarı yapılar. Depo ve endüstrinin rengi.",uses:"İnşaat şirketleri, ağır hizmet endüstrisi, modern tasarım"},{name:"Honeycomb",hex:"#FFF700",psy:"Enerjik, sevinç, dikkat çekme",hist:"Arı kovanının yapısı. Üretkenlik ve sosyal düzen sembolü.",uses:"Gıda endüstrisi, sosyal ağ tasarımı, oyun mekaniki"},{name:"Brick",hex:"#CB4154",psy:"Sağlamlık, inşaat, ısı",hist:"Tuğlacılık ve mimarlık. Medeniyet inşasının simgesi.",uses:"İnşaat ve gayrimenkul şirketleri, endüstriyel tasarım"},{name:"Burgundy",hex:"#800020",psy:"Sofistike, gücü, lüks",hist:"Bourgogne bölgesinin şarabı. Soylu tanımlar ve sınıflandırmalar.",uses:"Şarap ve spirits endüstrisi, lüks depo ve şaraphaneler"},{name:"Rust",hex:"#B7410E",psy:"Antiklik, doğal bozunma, sıcaklık",hist:"Metal oksitleme. İnsan uygarlığının tarihsel izleri.",uses:"Antika ve müze tasarımı, vintage moda, kurucu etkinlikler"},{name:"Ochre",hex:"#CC7000",psy:"Doğallık, yersellik, antiklik",hist:"Antik Mısır duvar resimlerinin temel rengi. En eski pigmentlerden.",uses:"Arkeoloji ve müze rehberliği, sanat tarihi yayınları"},{name:"Celadon",hex:"#ACE1AF",psy:"Huzur, gençlik, şifa",hist:"Çin seramikleri sanatından. Zhou döneminden beri kullanılmış.",uses:"Terapötik tasarım, yoga stüdyoları, meditasyon uygulamaları"},{name:"Chartreuse",hex:"#DFFF00",psy:"Enerjik, şaşırtıcı, dikkat çekme",hist:"Likörün renginden ilham. Neon kültürün ortaya çıkışı.",uses:"Gençlik pazarlaması, oyun tasarımı, grafiti sanatı"},{name:"Periwinkle",hex:"#CCCCFF",psy:"Hayal, sweets, kütlesellik",hist:"Çiçek türünün mavi şekli. Edebiyat ve şiir geleneğinde romantik.",uses:"Çocuk tasarımları, eğitim yazılımı, romantik evlilik stilleri"},{name:"Vermillion",hex:"#E34234",psy:"Enerji, tutkusu, şiddeti",hist:"Cıva türevi pigment. İluminatif El sanatları ve saray dekorasyonları.",uses:"Kültürel festivaller, geleneksel sanat, sıcak animasyon"},{name:"Terre",hex:"#996633",psy:"Erişilebilirlik, doğallık, toprak",hist:"Toprak pigmentleri. İlk insan sanat kaynakları.",uses:"Tarımsal endüstri, arkeoloji, eğitim tasarımı"},{name:"Sepia",hex:"#704214",psy:"Nostalji, geçmiş, retro",hist:"Mürekkep renginden ilham. Fotoğraf teknolojisinin başlangıcı.",uses:"Fotoğraf arşivleri, retro tasarım, history endüstrisi"},{name:"Fawn",hex:"#E5AA70",psy:"Masumklik, doğallık, güvensizlik",hist:"Genç dişi geyik rengi. Argo ve edebiyat referans.",uses:"Çocuk markaları, doğal güzellik ürünleri, eğitim kitapları"},{name:"Mushroom",hex:"#97625D",psy:"Sağlamlık, toprak, orman",hist:"Orman kaynaklarından. Organik ve biyolojik çağa referans.",uses:"Biyoloji araştırması, doğal ürünler, çevre işletmeleri"}];
+
+    let colorListHtml = '';
+    colorDatabase.forEach((col,idx) => {
+      colorListHtml += `<div onclick="showColorDetail(${idx})" style="display: flex; align-items: center; gap: 10px; cursor: pointer; margin-bottom: 12px; padding: 10px; border-radius: 8px; transition: all 0.2s; border: 1px solid transparent;" onmouseover="this.style.background='#332255'; this.style.border='1px solid #ff1493'" onmouseout="this.style.background='transparent'; this.style.border='1px solid transparent'"><div style="width: 32px; height: 32px; border-radius: 6px; background: ${col.hex}; border: 1px solid #fff4; flex-shrink: 0;"></div><span style="color: ${col.hex}; font-weight: 600; font-size: 0.95rem; word-break: break-word;">${col.name}</span></div>`;
+    });
+    document.getElementById('color-list-container').innerHTML = colorListHtml;
+
+    function showColorDetail(idx) {
+      const col = colorDatabase[idx];
+      document.getElementById('color-detail-display').innerHTML = `<h3 style="color: ${col.hex};">🎨 ${col.name}</h3><div class="color-detail-item"><b>HEX Kodu</b>${col.hex}</div><div class="color-detail-item"><b>Psikolojik Etki</b>${col.psy}</div><div class="color-detail-item"><b>Tarihçe & Hikaye</b>${col.hist}</div><div class="color-detail-item"><b>Kullanım Alanları</b>${col.uses}</div>`;
+    }
+    showColorDetail(0);
+  </script>
+</body>
+</html>
